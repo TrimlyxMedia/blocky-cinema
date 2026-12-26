@@ -1,0 +1,16 @@
+// Runs post.wgsl on a Tracer's result and returns the picture as RGBA bytes.
+export class Post {
+  constructor(tr) { this.t = tr; }
+  async open() {
+    const d = this.t.d, code = await (await fetch(new URL('./post.wgsl', import.meta.url))).text(), m = d.createShaderModule({ code }), inf = await m.getCompilationInfo(); for (const x of inf.messages) if (x.type === 'error') console.log('POST', x.lineNum + ':' + x.linePos, x.message, code.split('\n')[x.lineNum - 1].slice(Math.max(0, x.linePos - 50), x.linePos + 60)); if (inf.messages.some(x => x.type === 'error')) throw new Error('post shader');
+    const S = GPUShaderStage.COMPUTE; this.bgl = d.createBindGroupLayout({ entries: [{ binding: 0, visibility: S, buffer: { type: 'uniform' } }, { binding: 1, visibility: S, buffer: { type: 'read-only-storage' } }, ...[2, 3, 4, 5, 6, 7, 8].map(b => ({ binding: b, visibility: S, buffer: { type: 'storage' } }))] }); const lay = d.createPipelineLayout({ bindGroupLayouts: [this.bgl] }); this.p = {};
+    await Promise.all(['prep', 'clean', 'air', 'comb', 'down', 'tone'].map(async n => { this.p[n] = await d.createComputePipelineAsync({ layout: lay, compute: { module: m, entryPoint: n } }); })); const { w, h } = this.t, n = w * h, B = (s, u = 0) => d.createBuffer({ size: s, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC | u }); this.A = B(n * 16); this.B = B(n * 16); this.N = B(n * 16); this.G = B(n * 16); this.F = B(n * 16); this.E = B(n * 16); this.O = B(n * 4); return this;
+  }
+  async picture(L = {}) {
+    const d = this.t.d, { w, h } = this.t, e = d.createCommandEncoder(), tmp = [], g = { exposure: 1, bloom: .05, grain: .012, contrast: 1.18, sat: 1.22, vignette: .22, halation: 1, noisy: 0, passes: 5, air: 4, ...L.grade };
+    const run = (name, step, S, D, FS, FD, gx = w, gy = h) => { const u = d.createBuffer({ size: 48, usage: GPUBufferUsage.UNIFORM, mappedAtCreation: true }), m = u.getMappedRange(); new Uint32Array(m, 0, 4).set([w, h, step, L.frame ?? 0]); new Float32Array(m, 16, 8).set([g.exposure, g.bloom, g.grain, g.contrast, g.sat, g.vignette, g.halation, g.noisy]); u.unmap(); tmp.push(u); const b = [u, this.t.acc, S, D, this.N, this.G, FS, FD, this.O], c = e.beginComputePass(); c.setPipeline(this.p[name]); c.setBindGroup(0, d.createBindGroup({ layout: this.bgl, entries: b.map((x, i) => ({ binding: i, resource: { buffer: x } })) })); c.dispatchWorkgroups(Math.ceil(gx / 8), Math.ceil(gy / 8)); c.end(); };
+    let a = this.A, b = this.B, f = this.F, k = this.E; run('prep', 1, a, b, f, k); for (let i = 0; i < g.passes; i++) { run('clean', 1 << i, a, b, f, k);[a, b] = [b, a]; } for (let i = 0; i < g.air; i++) { run('air', 1 << i, a, b, f, k);[f, k] = [k, f]; }
+    run('comb', 1, a, b, f, k); let x = w, y = h; for (let i = 0; i < 6; i++) { x = (x + 1) >> 1; y = (y + 1) >> 1; run('down', i, a, b, f, k, x, y); } run('tone', 1, a, b, f, k);
+    const r = d.createBuffer({ size: w * h * 4, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }); e.copyBufferToBuffer(this.O, 0, r, 0, w * h * 4); d.queue.submit([e.finish()]); await r.mapAsync(GPUMapMode.READ); const o = new Uint8ClampedArray(r.getMappedRange().slice(0)); r.destroy(); tmp.forEach(u => u.destroy()); return o;
+  }
+}
