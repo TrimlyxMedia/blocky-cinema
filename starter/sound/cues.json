@@ -1,0 +1,13 @@
+[
+  {"name": "Evening air", "file": "wind.ogg", "frame": 0, "gain_db": -26, "pan": 0.1, "fade_in": 0.4, "fade_out": 0.6},
+  {"name": "Left shoe 1", "file": "step-stone.ogg", "frame": 5, "gain_db": -13.0, "pan": -0.45, "rate": 1},
+  {"name": "Right shoe 1", "file": "step-stone.ogg", "frame": 14, "gain_db": -12.3, "pan": -0.39, "rate": 0.94, "again": true},
+  {"name": "Left shoe 2", "file": "step-stone.ogg", "frame": 22, "gain_db": -11.6, "pan": -0.33, "rate": 1.05, "again": true},
+  {"name": "Right shoe 2", "file": "step-stone.ogg", "frame": 30, "gain_db": -10.9, "pan": -0.27, "rate": 0.97, "again": true},
+  {"name": "Left shoe 3", "file": "step-stone.ogg", "frame": 38, "gain_db": -10.2, "pan": -0.21, "rate": 0.92, "again": true},
+  {"name": "Right shoe 3", "file": "step-stone.ogg", "frame": 47, "gain_db": -9.5, "pan": -0.15, "rate": 1.03, "again": true},
+  {"name": "Left shoe 4", "file": "step-stone.ogg", "frame": 55, "gain_db": -8.8, "pan": -0.09, "rate": 0.98, "again": true},
+  {"name": "Right shoe 4", "file": "step-stone.ogg", "frame": 63, "gain_db": -8.1, "pan": -0.03, "rate": 0.9, "again": true},
+  {"name": "The switch of the lamp", "file": "latch.ogg", "frame": 90, "gain_db": -7, "pan": 0.35, "rate": 1.5},
+  {"name": "The parcel goes up in both hands", "file": "cloth.ogg", "frame": 123, "gain_db": -9, "pan": 0}
+]
